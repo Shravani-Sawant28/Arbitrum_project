@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Block Simulator — Arbitrum Explorer</title>
+  <meta name="description" content="Interactive blockchain mining simulator. Mine blocks, explore SHA-256 hashing, and see how chain immutability works." />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⟠</text></svg>" />
+</head>
+<body>
+
+  <main class="main-content">
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <span class="section__label">Hands-On Learning</span>
+      <h1 class="page-header__title">Block Mining <span class="text-gradient">Simulator</span></h1>
+      <p class="page-header__description">
+        Experience proof-of-work mining firsthand. Enter data, mine blocks, 
+        then modify Block 1 to see how immutability protects the chain.
+      </p>
+    </div>
+
+    <section class="section" style="padding-top: var(--space-lg);">
+
+      <div class="sim-blocks">
+
+        <!-- ===== BLOCK 1 ===== -->
+        <div class="sim-block" id="block1">
+          <div class="sim-block__header">
+            <div class="sim-block__title">
+              <span>⛏️</span> Block #1
+            </div>
+            <span class="sim-block__badge sim-block__badge--invalid" id="badge1">
+              ❌ Not Mined
+            </span>
+          </div>
+          <div class="sim-block__body">
+            <div class="sim-field">
+              <label for="data1">Block Data</label>
+              <input type="text" id="data1" placeholder="Enter any data (e.g., 'Alice pays Bob 5 ETH')" />
+            </div>
+            <div class="sim-field">
+              <label for="nonce1">Nonce</label>
+              <input type="number" id="nonce1" value="0" min="0" />
+            </div>
+            <div class="sim-field">
+              <label>Previous Hash</label>
+              <div class="hash-display" id="prevHash1">0000000000000000</div>
+            </div>
+            <div class="sim-field">
+              <label>Block Hash</label>
+              <div class="hash-display hash-display--empty" id="hash1">Mine this block to generate a hash…</div>
+            </div>
+            <button class="sim-block__mine-btn" id="mineBtn1" onclick="mineBlock(1)">
+              ⛏️ Mine Block 1
+            </button>
+          </div>
+        </div>
+
+        <!-- Chain Arrow (mobile) -->
+        <div class="sim-chain-arrow">⬇️ chained to ⬇️</div>
+
+        <!-- ===== BLOCK 2 ===== -->
+        <div class="sim-block" id="block2">
+          <div class="sim-block__header">
+            <div class="sim-block__title">
+              <span>⛏️</span> Block #2
+            </div>
+            <span class="sim-block__badge sim-block__badge--invalid" id="badge2">
+              ❌ Not Mined
+            </span>
+          </div>
+          <div class="sim-block__body">
+            <div class="sim-field">
+              <label for="data2">Block Data</label>
+              <input type="text" id="data2" placeholder="Enter any data (e.g., 'Bob pays Carol 2 ETH')" />
+            </div>
+            <div class="sim-field">
+              <label for="nonce2">Nonce</label>
+              <input type="number" id="nonce2" value="0" min="0" />
+            </div>
+            <div class="sim-field">
+              <label>Previous Hash <span style="font-size: 0.75rem; color: var(--accent-cyan);">(from Block 1)</span></label>
+              <div class="hash-display hash-display--empty" id="prevHash2">Mine Block 1 first…</div>
+            </div>
+            <div class="sim-field">
+              <label>Block Hash</label>
+              <div class="hash-display hash-display--empty" id="hash2">Mine this block to generate a hash…</div>
+            </div>
+            <button class="sim-block__mine-btn" id="mineBtn2" onclick="mineBlock(2)">
+              ⛏️ Mine Block 2
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Info Box -->
+      <div class="card" style="margin-top: var(--space-2xl); text-align: center;">
+        <div class="card__icon mx-auto">💡</div>
+        <h3 class="card__title">Try This: Break the Chain!</h3>
+        <p class="card__text mx-auto" style="max-width: 600px;">
+          After mining both blocks, go back and <strong>change Block 1's data</strong>. 
+          Watch how Block 2 instantly becomes invalid — this is <strong>blockchain immutability</strong> in action. 
+          Changing any earlier block invalidates all blocks that come after it.
+        </p>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script src="nav.js"></script>
+  <script>
+    // ===== SHA-256 using Web Crypto API =====
+    async function sha256(message) {
+      const msgBuffer = new TextEncoder().encode(message);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    // ===== Block State =====
+    const blocks = {
+      1: { data: '', nonce: 0, prevHash: '0000000000000000', hash: '', mined: false },
+      2: { data: '', nonce: 0, prevHash: '', hash: '', mined: false },
+    };
+
+    // ===== Mining Function =====
+    async function mineBlock(blockNum) {
+      const btn = document.getElementById(`mineBtn${blockNum}`);
+      const hashEl = document.getElementById(`hash${blockNum}`);
+      const nonceInput = document.getElementById(`nonce${blockNum}`);
+      const dataInput = document.getElementById(`data${blockNum}`);
+      const prevHashEl = document.getElementById(`prevHash${blockNum}`);
+
+      // Disable button, show mining state
+      btn.disabled = true;
+      btn.innerHTML = '<div class="mining-spinner"></div> Mining…';
+
+      const data = dataInput.value;
+      const prevHash = prevHashEl.textContent;
+      let nonce = 0;
+      let hash = '';
+
+      // Proof-of-work: find hash starting with "00"
+      const DIFFICULTY = '00';
+      const BATCH_SIZE = 100;
+
+      async function mineBatch() {
+        for (let i = 0; i < BATCH_SIZE; i++) {
+          const input = `${prevHash}${data}${nonce}`;
+          hash = await sha256(input);
+
+          if (hash.startsWith(DIFFICULTY)) {
+            // Found valid hash
+            blocks[blockNum] = { data, nonce, prevHash, hash, mined: true };
+
+            nonceInput.value = nonce;
+            hashEl.textContent = hash;
+            hashEl.classList.remove('hash-display--empty');
+
+            updateBlockStatus(blockNum, true);
+            btn.disabled = false;
+            btn.innerHTML = `⛏️ Re-Mine Block ${blockNum}`;
+
+            // If Block 1 mined, update Block 2's prevHash
+            if (blockNum === 1) {
+              updateBlock2PrevHash(hash);
+            }
+            return;
+          }
+          nonce++;
+        }
+
+        // Update UI with progress
+        nonceInput.value = nonce;
+        hashEl.textContent = hash;
+        hashEl.classList.remove('hash-display--empty');
+
+        // Continue mining in next animation frame
+        requestAnimationFrame(mineBatch);
+      }
+
+      mineBatch();
+    }
+
+    // ===== Update Block Status Badge =====
+    function updateBlockStatus(blockNum, isValid) {
+      const badge = document.getElementById(`badge${blockNum}`);
+      const blockEl = document.getElementById(`block${blockNum}`);
+
+      blockEl.classList.remove('sim-block--valid', 'sim-block--invalid');
+
+      if (isValid) {
+        badge.className = 'sim-block__badge sim-block__badge--valid';
+        badge.textContent = '✅ Block Valid';
+        blockEl.classList.add('sim-block--valid');
+      } else {
+        badge.className = 'sim-block__badge sim-block__badge--invalid';
+        badge.textContent = '❌ Block Invalid';
+        blockEl.classList.add('sim-block--invalid');
+      }
+    }
+
+    // ===== Cascade: Update Block 2's Previous Hash =====
+    function updateBlock2PrevHash(hash) {
+      const prevHash2El = document.getElementById('prevHash2');
+      prevHash2El.textContent = hash;
+      prevHash2El.classList.remove('hash-display--empty');
+
+      // If Block 2 was already mined, it's now invalid (different prevHash)
+      if (blocks[2].mined) {
+        // Check if Block 2's stored prevHash matches the new Block 1 hash
+        if (blocks[2].prevHash !== hash) {
+          updateBlockStatus(2, false);
+          blocks[2].mined = false;
+        }
+      }
+    }
+
+    // ===== Watch Block 1 Data Changes → Invalidate Block 2 =====
+    document.getElementById('data1').addEventListener('input', () => {
+      // Block 1 data changed → Block 1 is now invalid if it was mined
+      if (blocks[1].mined) {
+        updateBlockStatus(1, false);
+        blocks[1].mined = false;
+
+        // Block 1 hash is no longer valid → Block 2 also invalid
+        const hash1El = document.getElementById('hash1');
+        hash1El.textContent = 'Data changed — re-mine required';
+        hash1El.classList.add('hash-display--empty');
+
+        if (blocks[2].mined) {
+          updateBlockStatus(2, false);
+          blocks[2].mined = false;
+        }
+      }
+    });
+
+    // Watch Block 1 nonce changes
+    document.getElementById('nonce1').addEventListener('input', () => {
+      if (blocks[1].mined) {
+        updateBlockStatus(1, false);
+        blocks[1].mined = false;
+
+        const hash1El = document.getElementById('hash1');
+        hash1El.textContent = 'Nonce changed — re-mine required';
+        hash1El.classList.add('hash-display--empty');
+
+        if (blocks[2].mined) {
+          updateBlockStatus(2, false);
+          blocks[2].mined = false;
+        }
+      }
+    });
+
+    // Watch Block 2 data changes
+    document.getElementById('data2').addEventListener('input', () => {
+      if (blocks[2].mined) {
+        updateBlockStatus(2, false);
+        blocks[2].mined = false;
+
+        const hash2El = document.getElementById('hash2');
+        hash2El.textContent = 'Data changed — re-mine required';
+        hash2El.classList.add('hash-display--empty');
+      }
+    });
+
+    // Watch Block 2 nonce changes
+    document.getElementById('nonce2').addEventListener('input', () => {
+      if (blocks[2].mined) {
+        updateBlockStatus(2, false);
+        blocks[2].mined = false;
+
+        const hash2El = document.getElementById('hash2');
+        hash2El.textContent = 'Nonce changed — re-mine required';
+        hash2El.classList.add('hash-display--empty');
+      }
+    });
+  </script>
+</body>
+</html>

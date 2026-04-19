@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web3 Concepts — Arbitrum Explorer</title>
+  <meta name="description" content="Learn key Web3 concepts: Web2 vs Web3, Ethereum vs Bitcoin, Public vs Private Keys, and Blockchain vs Traditional Databases." />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⟠</text></svg>" />
+</head>
+<body>
+
+  <main class="main-content">
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <span class="section__label">Learn the Fundamentals</span>
+      <h1 class="page-header__title">Web3 <span class="text-gradient">Concepts</span></h1>
+      <p class="page-header__description">
+        Side-by-side comparisons of the most important ideas in blockchain and decentralized tech.
+        No jargon — just clear, visual explanations.
+      </p>
+    </div>
+
+    <!-- Comparison Cards -->
+    <section class="section" style="padding-top: var(--space-lg);">
+      <div class="grid-2">
+
+        <!-- Card 1: Web2 vs Web3 -->
+        <div class="comparison-card fade-in-up fade-in-up-1" id="compare-web2-web3">
+          <div class="comparison-card__header">
+            <h2 class="comparison-card__title">🌐 Web2 vs Web3</h2>
+          </div>
+          <div class="comparison-card__body">
+            <div class="comparison-card__side">
+              <div class="comparison-card__side-title">
+                <span class="emoji">📱</span> Web2
+              </div>
+              <ul>
+                <li>Centralized platforms own your data (Google, Meta)</li>
+                <li>Login with email & password managed by companies</li>
+                <li>Platform can censor, ban, or shut down your account</li>
+                <li>Revenue model: ads and selling user data</li>
+              </ul>
+            </div>
+            <div class="comparison-card__side">
+              <div class="comparison-card__side-title">
+                <span class="emoji">🔗</span> Web3
+              </div>
+              <ul>
+                <li>Users own their data through cryptographic keys</li>
+                <li>Login with wallet (MetaMask) — no middleman</li>
+                <li>Censorship-resistant: no single point of control</li>
+                <li>Revenue model: tokens, DAOs, and protocol fees</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Ethereum vs Bitcoin -->
+        <div class="comparison-card fade-in-up fade-in-up-2" id="compare-eth-btc">
+          <div class="comparison-card__header">
+            <h2 class="comparison-card__title">⚡ Ethereum vs Bitcoin</h2>
+          </div>
+          <div class="comparison-card__body">
+            <div class="comparison-card__side">
+              <div class="comparison-card__side-title">
+                <span class="emoji">🟠</span> Bitcoin
+              </div>
+              <ul>
+                <li>Digital gold — primarily a store of value</li>
+                <li>Limited scripting (no smart contracts)</li>
+                <li>Uses Proof of Work (energy-intensive mining)</li>
+                <li>Fixed supply: 21 million BTC ever</li>
+              </ul>
+            </div>
+            <div class="comparison-card__side">
+              <div class="comparison-card__side-title">
+                <span class="emoji">💎</span> Ethereum
+              </div>
+              <ul>
+                <li>Programmable blockchain — runs smart contracts</li>
+                <li>Supports DeFi, NFTs, DAOs, and Layer 2s</li>
+                <li>Uses Proof of Stake (99.95% less energy)</li>
+                <li>Dynamic supply with EIP-1559 burn mechanism</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Public Key vs Private Key -->
+        <div class="comparison-card fade-in-up fade-in-up-3" id="compare-keys">
+          <div class="comparison-card__header">
+            <h2 class="comparison-card__title">🔐 Public Key vs Private Key</h2>
+          </div>
+          <div class="comparison-card__body">
+            <div class="comparison-card__side">
+              <div class="comparison-card__side-title">
+                <span class="emoji">📬</span> Public Key
+              </div>
+              <ul>
+                <li>Your wallet address — safe to share publicly</li>
+                <li>Used to receive crypto (like an email address)</li>
+                <li>Derived from the private key mathematically</li>
+                <li>Anyone can verify signatures made by your key</li>
+              </ul>
+            </div>
+            <div class="comparison-card__side">
+              <div class="comparison-card__side-title">
+                <span class="emoji">🗝️</span> Private Key
+              </div>
+              <ul>
+                <li>Your secret — <strong>never share with anyone</strong></li>
+                <li>Used to sign transactions and prove ownership</li>
+                <li>Losing it means losing all your assets forever</li>
+                <li>Stored in hardware wallets for maximum security</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 4: Blockchain vs Traditional DB -->
+        <div class="comparison-card fade-in-up fade-in-up-4" id="compare-blockchain-db">
+          <div class="comparison-card__header">
+            <h2 class="comparison-card__title">🗄️ Blockchain vs Traditional DB</h2>
+          </div>
+          <div class="comparison-card__body">
+            <div class="comparison-card__side">
+              <div class="comparison-card__side-title">
+                <span class="emoji">🏢</span> Traditional Database
+              </div>
+              <ul>
+                <li>Controlled by a single entity (admin access)</li>
+                <li>Data can be edited, deleted, or rolled back</li>
+                <li>Fast reads/writes optimized for performance</li>
+                <li>Trust depends on the organization running it</li>
+              </ul>
+            </div>
+            <div class="comparison-card__side">
+              <div class="comparison-card__side-title">
+                <span class="emoji">⛓️</span> Blockchain
+              </div>
+              <ul>
+                <li>Distributed across thousands of nodes globally</li>
+                <li>Data is immutable — once written, never changed</li>
+                <li>Slower but cryptographically verifiable</li>
+                <li>Trust is in the protocol, not any single party</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script src="nav.js"></script>
+</body>
+</html>

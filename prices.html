@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Crypto Prices — Arbitrum Explorer</title>
+  <meta name="description" content="Real-time cryptocurrency prices for Ethereum, Bitcoin, Solana, and Polygon fetched from CoinGecko." />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⟠</text></svg>" />
+</head>
+<body>
+
+  <main class="main-content">
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <span class="section__label">Market Data</span>
+      <h1 class="page-header__title">Live <span class="text-gradient">Crypto Prices</span></h1>
+      <p class="page-header__description">
+        Real-time prices powered by the CoinGecko API. Track the top cryptocurrencies at a glance.
+      </p>
+    </div>
+
+    <section class="section" style="padding-top: var(--space-lg);" id="prices-section">
+
+      <!-- Toolbar -->
+      <div class="prices-toolbar">
+        <span class="prices-toolbar__status" id="lastUpdated">Loading prices…</span>
+        <button class="btn btn--primary" id="refreshBtn" onclick="fetchPrices()">
+          <span>🔄</span> Refresh Prices
+        </button>
+      </div>
+
+      <!-- Content container -->
+      <div id="pricesContainer">
+        <div class="loading-wrapper" id="loadingState">
+          <div class="spinner"></div>
+          <p>Fetching live prices from CoinGecko…</p>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script src="nav.js"></script>
+  <script>
+    const COINS = [
+      { id: 'ethereum', name: 'Ethereum', symbol: 'ETH', icon: '💎', color: '#627eea' },
+      { id: 'bitcoin', name: 'Bitcoin', symbol: 'BTC', icon: '🟠', color: '#f7931a' },
+      { id: 'solana', name: 'Solana', symbol: 'SOL', icon: '🟣', color: '#9945ff' },
+      { id: 'matic-network', name: 'Polygon', symbol: 'MATIC', icon: '🟪', color: '#8247e5' },
+    ];
+
+    const API_URL =
+      'https://api.coingecko.com/api/v3/simple/price?ids=ethereum,bitcoin,solana,matic-network&vs_currencies=usd&include_24hr_change=true';
+
+    const container = document.getElementById('pricesContainer');
+    const statusEl = document.getElementById('lastUpdated');
+    const refreshBtn = document.getElementById('refreshBtn');
+
+    async function fetchPrices() {
+      // Show loading
+      container.innerHTML = `
+        <div class="loading-wrapper" id="loadingState">
+          <div class="spinner"></div>
+          <p>Fetching live prices from CoinGecko…</p>
+        </div>
+      `;
+      refreshBtn.disabled = true;
+      statusEl.textContent = 'Loading prices…';
+
+      try {
+        const response = await fetch(API_URL);
+        if (!response.ok) throw new Error(`API responded with status ${response.status}`);
+
+        const data = await response.json();
+        renderPrices(data);
+
+        const now = new Date();
+        statusEl.textContent = `Last updated: ${now.toLocaleTimeString()}`;
+      } catch (err) {
+        container.innerHTML = `
+          <div class="error-box" id="errorState">
+            <p>⚠️ <strong>Failed to fetch prices</strong></p>
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">${err.message}</p>
+            <button class="btn btn--secondary" onclick="fetchPrices()" style="margin-top: var(--space-md);">
+              Try Again
+            </button>
+          </div>
+        `;
+        statusEl.textContent = 'Error loading prices';
+      } finally {
+        refreshBtn.disabled = false;
+      }
+    }
+
+    function renderPrices(data) {
+      let html = '<div class="prices-grid">';
+
+      COINS.forEach((coin, i) => {
+        const coinData = data[coin.id];
+        if (!coinData) return;
+
+        const price = coinData.usd;
+        const change = coinData.usd_24h_change;
+        const isUp = change >= 0;
+        const arrow = isUp ? '▲' : '▼';
+        const changeClass = isUp ? 'price-card__change--up' : 'price-card__change--down';
+
+        html += `
+          <div class="price-card fade-in-up fade-in-up-${i + 1}" id="price-${coin.id}">
+            <div class="price-card__header">
+              <div class="price-card__icon" style="background: ${coin.color}22; color: ${coin.color};">
+                ${coin.icon}
+              </div>
+              <div>
+                <div class="price-card__name">${coin.name}</div>
+                <div class="price-card__symbol">${coin.symbol}</div>
+              </div>
+            </div>
+            <div class="price-card__price">$${price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+            <div class="price-card__change ${changeClass}">
+              ${arrow} ${Math.abs(change).toFixed(2)}%
+            </div>
+          </div>
+        `;
+      });
+
+      html += '</div>';
+      container.innerHTML = html;
+    }
+
+    // Fetch on load
+    fetchPrices();
+  </script>
+</body>
+</html>

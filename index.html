@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arbitrum Explorer — The Future of Ethereum is Layer 2</title>
+  <meta name="description" content="Explore Arbitrum and Layer 2 scaling solutions for Ethereum. Learn about Optimistic Rollups, lower gas fees, and faster transactions." />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⟠</text></svg>" />
+</head>
+<body>
+
+  <main class="main-content">
+
+    <!-- ===== HERO ===== -->
+    <section class="hero" id="hero">
+      <div class="hero__badge">
+        <span class="hero__badge-dot"></span>
+        Built on Arbitrum · Powered by Ethereum
+      </div>
+      <h1 class="hero__title">
+        The Future of Ethereum<br />
+        is <span class="gradient-text">Layer 2</span>
+      </h1>
+      <p class="hero__description">
+        Arbitrum brings Ethereum's security to a faster, cheaper execution layer.
+        Dive into the technology powering the next generation of decentralized applications.
+      </p>
+      <div class="hero__actions">
+        <a href="concepts.html" class="btn btn--primary" id="cta-explore">
+          <span>🔍</span> Explore Concepts
+        </a>
+        <a href="simulator.html" class="btn btn--secondary" id="cta-simulate">
+          <span>⛏️</span> Try the Simulator
+        </a>
+      </div>
+    </section>
+
+    <!-- ===== FEATURES ===== -->
+    <section class="section" id="features">
+      <div class="text-center" style="margin-bottom: var(--space-2xl);">
+        <span class="section__label">Why Layer 2 Matters</span>
+        <h2 class="section__title">Scaling Ethereum Without Compromise</h2>
+        <p class="section__subtitle mx-auto">
+          Ethereum is secure and decentralized, but it can't do it all alone. 
+          Layer 2 solutions extend its capabilities.
+        </p>
+      </div>
+      <div class="grid-3">
+        <!-- Card 1 -->
+        <div class="card fade-in-up fade-in-up-1" id="feature-scalability">
+          <div class="card__icon">⚡</div>
+          <h3 class="card__title">The Scalability Problem</h3>
+          <p class="card__text">
+            Ethereum processes ~15 transactions per second. During peak demand, 
+            gas fees skyrocket and the network becomes congested, pricing out everyday users.
+          </p>
+        </div>
+        <!-- Card 2 -->
+        <div class="card fade-in-up fade-in-up-2" id="feature-arbitrum">
+          <div class="card__icon">🛡️</div>
+          <h3 class="card__title">Arbitrum & Optimistic Rollups</h3>
+          <p class="card__text">
+            Arbitrum bundles hundreds of transactions off-chain, then posts a compressed proof to Ethereum. 
+            It assumes transactions are valid ("optimistic") unless challenged.
+          </p>
+        </div>
+        <!-- Card 3 -->
+        <div class="card fade-in-up fade-in-up-3" id="feature-benefits">
+          <div class="card__icon">💰</div>
+          <h3 class="card__title">Real-World Impact</h3>
+          <p class="card__text">
+            Swap tokens for fractions of a cent instead of $15–$50 on mainnet. 
+            Get confirmations in under a second. Same Ethereum security, 10–100× cheaper.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== ARBITRUM EXPLAINER ===== -->
+    <section class="section" id="explainer">
+      <span class="section__label">Deep Dive</span>
+      <h2 class="section__title" style="margin-bottom: var(--space-2xl);">Understanding Arbitrum</h2>
+      <div class="explainer">
+        <!-- Item 1 -->
+        <div class="explainer__item fade-in-up fade-in-up-1">
+          <div class="explainer__number">1</div>
+          <div class="explainer__content">
+            <h3>Why Ethereum Needed Layer 2</h3>
+            <p>
+              Ethereum's base layer prioritizes security and decentralization over throughput.  
+              As DeFi, NFTs, and gaming exploded in popularity, the network hit its ceiling —  
+              transaction fees regularly exceeded $50, and wait times stretched to minutes.  
+              Layer 2 solutions emerged as the answer: run computation off-chain while  
+              inheriting Ethereum's battle-tested security model.
+            </p>
+          </div>
+        </div>
+        <!-- Item 2 -->
+        <div class="explainer__item fade-in-up fade-in-up-2">
+          <div class="explainer__number">2</div>
+          <div class="explainer__content">
+            <h3>What is Arbitrum?</h3>
+            <p>
+              Arbitrum is a Layer 2 scaling solution built on Optimistic Rollup technology.  
+              It executes transactions on its own chain, then batches and submits compressed  
+              data back to Ethereum L1. The "optimistic" part means it assumes all transactions  
+              are valid by default — only running full computation if someone raises a fraud  
+              proof during the challenge window. This design dramatically reduces costs while  
+              maintaining full EVM compatibility.
+            </p>
+          </div>
+        </div>
+        <!-- Item 3 -->
+        <div class="explainer__item fade-in-up fade-in-up-3">
+          <div class="explainer__number">3</div>
+          <div class="explainer__content">
+            <h3>Real-World Benefit: Lower Fees, Same Security</h3>
+            <p>
+              A typical Uniswap swap costs $0.10–$0.50 on Arbitrum vs. $15–$50 on Ethereum  
+              mainnet — that's up to 100× cheaper. Transactions confirm in under a second.  
+              And because all data is anchored to Ethereum, you get the same censorship  
+              resistance and finality guarantees. Arbitrum has become the leading L2 by TVL,  
+              hosting hundreds of dApps and billions in locked value.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== STATS BAR ===== -->
+    <section class="section" style="padding-top: 0;">
+      <div class="grid-3 text-center">
+        <div class="card" id="stat-tvl">
+          <div class="card__title" style="font-size: 2.5rem; font-weight: 900; margin-bottom: var(--space-xs);">
+            <span class="text-gradient">$18B+</span>
+          </div>
+          <p class="card__text">Total Value Locked on Arbitrum</p>
+        </div>
+        <div class="card" id="stat-cost">
+          <div class="card__title" style="font-size: 2.5rem; font-weight: 900; margin-bottom: var(--space-xs);">
+            <span class="text-gradient">100×</span>
+          </div>
+          <p class="card__text">Cheaper than Ethereum L1</p>
+        </div>
+        <div class="card" id="stat-dapps">
+          <div class="card__title" style="font-size: 2.5rem; font-weight: 900; margin-bottom: var(--space-xs);">
+            <span class="text-gradient">600+</span>
+          </div>
+          <p class="card__text">dApps deployed on Arbitrum</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="nav.js"></script>
+</body>
+</html>
