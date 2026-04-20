@@ -76,4 +76,5 @@ GitHub: [github.com/Shravani-Sawant28](https://github.com/Shravani-Sawant28)
 <br>
 <img width="960" height="419" alt="Screenshot 2026-04-19 123006" src="https://github.com/user-attachments/assets/db682e9a-d2e5-481b-89b9-6e6a30fc1a6c" />
 <br>
-<img width="960" height="498" alt="Screenshot 2026-04-19 123038" src="https://github.com/user-attachments/assets/e37aa553-24f7-4b3a-97ce-9a0cbce0fc9a" />
+<img width="960" height="501" alt="Screenshot 2026-04-20 081508" src="https://github.com/user-attachments/assets/fe79a033-4b80-4041-8e99-64a5297ebc3c" />
+
