@@ -46,87 +46,153 @@
   <script src="nav.js"></script>
   <script>
     const COINS = [
-      { id: 'ethereum', name: 'Ethereum', symbol: 'ETH', icon: '💎', color: '#627eea' },
-      { id: 'bitcoin', name: 'Bitcoin', symbol: 'BTC', icon: '🟠', color: '#f7931a' },
-      { id: 'solana', name: 'Solana', symbol: 'SOL', icon: '🟣', color: '#9945ff' },
-      { id: 'matic-network', name: 'Polygon', symbol: 'MATIC', icon: '🟪', color: '#8247e5' },
+      { id: 'ethereum',  name: 'Ethereum', symbol: 'ETH',   binance: 'ETHUSDT',  icon: '💎', color: '#627eea' },
+      { id: 'bitcoin',   name: 'Bitcoin',  symbol: 'BTC',   binance: 'BTCUSDT',  icon: '🟠', color: '#f7931a' },
+      { id: 'solana',    name: 'Solana',   symbol: 'SOL',   binance: 'SOLUSDT',  icon: '🟣', color: '#9945ff' },
+      { id: 'polygon',   name: 'Polygon',  symbol: 'MATIC', binance: 'MATICUSDT',icon: '🟪', color: '#8247e5' },
     ];
 
-    const API_URL =
-      'https://api.coingecko.com/api/v3/simple/price?ids=ethereum,bitcoin,solana,matic-network&vs_currencies=usd&include_24hr_change=true';
-
-    const container = document.getElementById('pricesContainer');
-    const statusEl = document.getElementById('lastUpdated');
+    const container  = document.getElementById('pricesContainer');
+    const statusEl   = document.getElementById('lastUpdated');
     const refreshBtn = document.getElementById('refreshBtn');
 
-    async function fetchPrices() {
-      // Show loading
-      container.innerHTML = `
-        <div class="loading-wrapper" id="loadingState">
-          <div class="spinner"></div>
-          <p>Fetching live prices from CoinGecko…</p>
-        </div>
-      `;
-      refreshBtn.disabled = true;
-      statusEl.textContent = 'Loading prices…';
+    /* ── Source 1: Binance public ticker (no CORS, no key) ── */
+    async function fetchFromBinance() {
+      const symbols = JSON.stringify(COINS.map(c => c.binance));
+      const url = `https://api.binance.com/api/v3/ticker/24hr?symbols=${encodeURIComponent(symbols)}`;
+      const res  = await fetch(url);
+      if (!res.ok) throw new Error(`Binance HTTP ${res.status}`);
+      const tickers = await res.json();
+      if (!Array.isArray(tickers)) throw new Error('Binance: unexpected response shape');
 
-      try {
-        const response = await fetch(API_URL);
-        if (!response.ok) throw new Error(`API responded with status ${response.status}`);
-
-        const data = await response.json();
-        renderPrices(data);
-
-        const now = new Date();
-        statusEl.textContent = `Last updated: ${now.toLocaleTimeString()}`;
-      } catch (err) {
-        container.innerHTML = `
-          <div class="error-box" id="errorState">
-            <p>⚠️ <strong>Failed to fetch prices</strong></p>
-            <p style="color: var(--text-secondary); font-size: 0.9rem;">${err.message}</p>
-            <button class="btn btn--secondary" onclick="fetchPrices()" style="margin-top: var(--space-md);">
-              Try Again
-            </button>
-          </div>
-        `;
-        statusEl.textContent = 'Error loading prices';
-      } finally {
-        refreshBtn.disabled = false;
-      }
+      return COINS.map(coin => {
+        const t = tickers.find(x => x.symbol === coin.binance);
+        if (!t) throw new Error(`Binance: ticker not found for ${coin.binance}`);
+        const price  = parseFloat(t.lastPrice);
+        const change = parseFloat(t.priceChangePercent);
+        if (isNaN(price)) throw new Error(`Binance: NaN price for ${coin.symbol}`);
+        return { id: coin.id, priceUsd: price, changePercent24Hr: isNaN(change) ? 0 : change };
+      });
     }
 
-    function renderPrices(data) {
+    /* ── Source 2: Kraken public ticker (CORS-friendly, no key) ── */
+    async function fetchFromKraken() {
+      // Kraken pair names for our coins
+      const pairs = { ethereum:'XETHZUSD', bitcoin:'XXBTZUSD', solana:'SOLUSD', polygon:'MATICUSD' };
+      const pairStr = Object.values(pairs).join(',');
+      const res  = await fetch(`https://api.kraken.com/0/public/Ticker?pair=${pairStr}`);
+      if (!res.ok) throw new Error(`Kraken HTTP ${res.status}`);
+      const json = await res.json();
+      if (json.error && json.error.length) throw new Error(`Kraken: ${json.error[0]}`);
+      return COINS.map(coin => {
+        const key  = Object.keys(json.result).find(k => k.includes(pairs[coin.id].slice(0,6)));
+        const tick = json.result[key];
+        if (!tick) throw new Error(`Kraken: no data for ${coin.id}`);
+        const price  = parseFloat(tick.c[0]);
+        const open   = parseFloat(tick.o);
+        const change = open !== 0 ? ((price - open) / open) * 100 : 0;
+        return { id: coin.id, priceUsd: price, changePercent24Hr: change };
+      });
+    }
+
+    /* ── Source 3: CoinCap v2 (free, no key) ── */
+    async function fetchFromCoinCap() {
+      const url = 'https://api.coincap.io/v2/assets?ids=bitcoin,ethereum,solana,polygon';
+      const res  = await fetch(url);
+      if (!res.ok) throw new Error(`CoinCap ${res.status}`);
+      const json = await res.json();
+      return json.data.map(a => ({
+        id:               a.id,
+        priceUsd:         parseFloat(a.priceUsd),
+        changePercent24Hr: parseFloat(a.changePercent24Hr),
+      }));
+    }
+
+    /* ── Source 3: CoinGecko via public CORS proxy ── */
+    async function fetchFromCoinGecko() {
+      const base = 'https://api.coingecko.com/api/v3/simple/price';
+      const ids  = 'ethereum,bitcoin,solana,polygon';
+      const url  = `https://corsproxy.io/?url=${encodeURIComponent(`${base}?ids=${ids}&vs_currencies=usd&include_24hr_change=true`)}`;
+      const res  = await fetch(url);
+      if (!res.ok) throw new Error(`CoinGecko ${res.status}`);
+      const data = await res.json();
+      const idMap = { ethereum:'ethereum', bitcoin:'bitcoin', solana:'solana', polygon:'polygon' };
+      return COINS.map(coin => ({
+        id:               coin.id,
+        priceUsd:         data[idMap[coin.id]]?.usd         ?? 0,
+        changePercent24Hr: data[idMap[coin.id]]?.usd_24h_change ?? 0,
+      }));
+    }
+
+    async function fetchPrices() {
+      container.innerHTML = `
+        <div class="loading-wrapper">
+          <div class="spinner"></div>
+          <p>Fetching live prices…</p>
+        </div>`;
+      refreshBtn.disabled  = true;
+      statusEl.textContent = 'Loading prices…';
+
+      const sources = [
+        { name: 'Binance',   fn: fetchFromBinance   },
+        { name: 'Kraken',    fn: fetchFromKraken    },
+        { name: 'CoinCap',   fn: fetchFromCoinCap   },
+        { name: 'CoinGecko', fn: fetchFromCoinGecko },
+      ];
+
+      let lastErr;
+      for (const src of sources) {
+        try {
+          const data = await src.fn();
+          renderPrices(data);
+          const now = new Date();
+          statusEl.textContent = `Last updated: ${now.toLocaleTimeString()} · via ${src.name}`;
+          refreshBtn.disabled  = false;
+          return;
+        } catch (err) {
+          lastErr = err;
+          console.warn(`[Prices] ${src.name} failed:`, err.message);
+        }
+      }
+
+      // All sources failed
+      container.innerHTML = `
+        <div class="error-box">
+          <p>⚠️ <strong>Failed to fetch prices</strong></p>
+          <p style="color:var(--text-secondary);font-size:.9rem;">${lastErr?.message ?? 'Network error'}</p>
+          <button class="btn btn--secondary" onclick="fetchPrices()" style="margin-top:var(--space-md);">Try Again</button>
+        </div>`;
+      statusEl.textContent = 'Error loading prices';
+      refreshBtn.disabled  = false;
+    }
+
+    function renderPrices(dataArray) {
+      const map = {};
+      dataArray.forEach(a => { map[a.id] = a; });
+
       let html = '<div class="prices-grid">';
-
       COINS.forEach((coin, i) => {
-        const coinData = data[coin.id];
-        if (!coinData) return;
-
-        const price = coinData.usd;
-        const change = coinData.usd_24h_change;
-        const isUp = change >= 0;
-        const arrow = isUp ? '▲' : '▼';
+        const a = map[coin.id];
+        if (!a) return;
+        const price       = isNaN(a.priceUsd) ? 0 : a.priceUsd;
+        const change      = isNaN(a.changePercent24Hr) ? 0 : a.changePercent24Hr;
+        const isUp        = change >= 0;
         const changeClass = isUp ? 'price-card__change--up' : 'price-card__change--down';
-
         html += `
-          <div class="price-card fade-in-up fade-in-up-${i + 1}" id="price-${coin.id}">
+          <div class="price-card fade-in-up fade-in-up-${i+1}" id="price-${coin.id}">
             <div class="price-card__header">
-              <div class="price-card__icon" style="background: ${coin.color}22; color: ${coin.color};">
-                ${coin.icon}
-              </div>
+              <div class="price-card__icon" style="background:${coin.color}22;color:${coin.color};">${coin.icon}</div>
               <div>
                 <div class="price-card__name">${coin.name}</div>
                 <div class="price-card__symbol">${coin.symbol}</div>
               </div>
             </div>
-            <div class="price-card__price">$${price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+            <div class="price-card__price">$${price.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</div>
             <div class="price-card__change ${changeClass}">
-              ${arrow} ${Math.abs(change).toFixed(2)}%
+              ${isUp ? '▲' : '▼'} ${Math.abs(change).toFixed(2)}%
             </div>
-          </div>
-        `;
+          </div>`;
       });
-
       html += '</div>';
       container.innerHTML = html;
     }
